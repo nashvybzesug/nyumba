@@ -1,0 +1,152 @@
+erDiagram
+    USERS ||--o{ PROPERTIES : owns
+    USERS ||--o{ TENANTS : "is (via user_id)"
+    USERS ||--o{ NOTIFICATIONS : receives
+    USERS ||--o{ ADMIN_LOGS : performs
+    USERS ||--o{ LANDLORD_DOCUMENTS : uploads
+
+    PROPERTIES ||--o{ UNITS : has
+    PROPERTIES ||--o{ PAYMENTS : "collects (via unit)"
+
+    UNITS ||--o| TENANTS : "rented by"
+    UNITS ||--o{ COMPLAINTS : "location of"
+    UNITS ||--o{ MAINTENANCE_REQUESTS : "location of"
+
+    TENANTS ||--o{ PAYMENTS : makes
+    TENANTS ||--o{ COMPLAINTS : files
+    TENANTS ||--o{ MAINTENANCE_REQUESTS : creates
+
+    USERS {
+        int id PK
+        varchar username UK
+        varchar email UK
+        varchar password
+        varchar full_name
+        varchar phone
+        enum user_type
+        enum status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PROPERTIES {
+        int id PK
+        int landlord_id FK
+        varchar property_name
+        varchar property_type
+        text address
+        varchar city
+        varchar state
+        varchar zip_code
+        int total_units
+        text description
+        json amenities
+        json images
+        decimal latitude
+        decimal longitude
+        enum status
+        timestamp created_at
+    }
+
+    UNITS {
+        int id PK
+        int property_id FK
+        varchar unit_number
+        int bedrooms
+        decimal bathrooms
+        int square_feet
+        decimal rent_amount
+        enum status
+        timestamp created_at
+    }
+
+    TENANTS {
+        int id PK
+        int user_id FK
+        int unit_id FK
+        date lease_start
+        date lease_end
+        decimal rent_amount
+        decimal deposit_amount
+        enum status
+        date paid_until
+    }
+
+    PAYMENTS {
+        int id PK
+        int tenant_id FK
+        int property_id FK
+        int unit_id FK
+        decimal amount
+        timestamp payment_date
+        date due_date
+        varchar payment_method
+        varchar transaction_id
+        enum status
+        varchar receipt_url
+        int months_paid
+        date paid_until
+        timestamp created_at
+    }
+
+    COMPLAINTS {
+        int id PK
+        int tenant_id FK
+        int unit_id FK
+        varchar category
+        varchar title
+        text description
+        enum priority
+        enum status
+        json images
+        text resolution_notes
+        datetime resolved_date
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    MAINTENANCE_REQUESTS {
+        int id PK
+        int tenant_id FK
+        int unit_id FK
+        varchar category
+        varchar title
+        text description
+        enum priority
+        enum status
+        json images
+        decimal estimated_cost
+        date scheduled_date
+        text notes
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    NOTIFICATIONS {
+        int id PK
+        int user_id FK
+        varchar title
+        text message
+        varchar type
+        boolean is_read
+        timestamp created_at
+    }
+
+    ADMIN_LOGS {
+        int id PK
+        int admin_id FK
+        varchar action
+        varchar target_table
+        int target_id
+        text details
+        timestamp created_at
+    }
+
+    LANDLORD_DOCUMENTS {
+        int id PK
+        int landlord_id FK
+        varchar document_type
+        varchar file_url
+        enum verification_status
+        timestamp uploaded_at
+    }
